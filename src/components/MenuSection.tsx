@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  BookOpen,
   Check,
   Leaf,
   Plus,
@@ -11,6 +12,7 @@ import {
 import { useRestaurantData } from '../context/RestaurantDataContext';
 import {
   DISH_SHOWCASE_META,
+  PRINTED_MENU_PAGES,
   type MenuDishRecord,
 } from '../data/restaurant';
 import {
@@ -53,6 +55,8 @@ export function MenuSection({
   const [vegOnly, setVegOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [sortBy, setSortBy] = useState<MenuSortOption>('default');
+  const [printedMenuOpen, setPrintedMenuOpen] = useState(false);
+  const [activePrintedPageIndex, setActivePrintedPageIndex] = useState(0);
 
   const activeCategory = categories.find((c) => c.id === activeCategoryId);
 
@@ -111,18 +115,33 @@ export function MenuSection({
             </p>
           </div>
 
-          {/* Live Order Bag Trigger in Menu Header */}
-          <button
-            type="button"
-            onClick={onOpenCart}
-            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2.5 rounded bg-[#123D32] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#0C2B23]"
-          >
-            <ShoppingBag className="h-4 w-4 text-[#C6A15B]" aria-hidden="true" />
-            <span>View Order Bag</span>
-            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#C6A15B] px-1.5 text-xs font-bold text-[#123D32] tabular-nums">
-              {cartTotalCount}
-            </span>
-          </button>
+          {/* Header Actions: Printed Menu Viewer + Live Order Bag */}
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActivePrintedPageIndex(0);
+                setPrintedMenuOpen(true);
+              }}
+              data-testid="open-printed-menu-btn"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded border border-[#123D32] bg-white px-5 py-3 text-sm font-semibold text-[#123D32] whitespace-nowrap transition-colors hover:bg-[#123D32] hover:text-white"
+            >
+              <BookOpen className="h-4 w-4 text-[#8C6A2B]" aria-hidden="true" />
+              <span>Printed Menu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2.5 rounded bg-[#123D32] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#0C2B23]"
+            >
+              <ShoppingBag className="h-4 w-4 text-[#C6A15B]" aria-hidden="true" />
+              <span>View Order Bag</span>
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#C6A15B] px-1.5 text-xs font-bold text-[#123D32] tabular-nums">
+                {cartTotalCount}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Search, Veg Filter, Availability & Sort Toolbar */}
@@ -287,7 +306,7 @@ export function MenuSection({
         ) : (
           <div
             data-testid="menu-results-grid"
-            className="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 animate-tab-in"
+            className="mt-9 grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 animate-tab-in"
           >
             {filteredDishes.map((dish) => {
               const qty = cartQuantities[dish.id] ?? 0;
@@ -298,86 +317,93 @@ export function MenuSection({
                 <article
                   key={dish.id}
                   data-testid={`menu-card-${dish.id}`}
-                  className="group flex flex-col overflow-hidden rounded border border-[#E6DEC8] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B] hover:shadow-[0_14px_34px_rgba(18,61,50,0.08)]"
+                  className="group flex flex-col justify-between gap-4 rounded border border-[#E6DEC8] bg-white p-4 sm:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B] hover:shadow-[0_14px_34px_rgba(18,61,50,0.08)]"
                 >
-                  {/* 4:3 High-Resolution Food Photography */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE9DA]">
-                    <ResilientImage
-                      src={dish.imageUrl}
-                      alt={dish.name}
-                      fallbackTitle={dish.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                    />
-                    {offerBadge && (
-                      <span className="absolute top-3 left-3 rounded bg-[#123D32]/92 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#E8D2A3] border border-[#C6A15B]/45">
-                        {offerBadge}
-                      </span>
-                    )}
-                    {!dish.available && (
-                      <span className="absolute top-3 right-3 rounded bg-[#242424]/85 px-2.5 py-1 text-[11px] font-semibold text-white">
-                        Currently Unavailable
-                      </span>
-                    )}
-                  </div>
+                  <div className="flex flex-row gap-4 sm:gap-5">
+                    {/* Crisp Framed Square Dish Photograph (3.5x+ Retina Pixel Density) */}
+                    <div className="relative h-26 w-26 sm:h-36 sm:w-36 shrink-0 self-start rounded border border-[#E6DEC8] bg-[#F8F5ED] p-1 shadow-[0_2px_8px_rgba(18,61,50,0.05)]">
+                      <div className="h-full w-full overflow-hidden rounded-[2px] bg-[#EFE9DA]">
+                        <ResilientImage
+                          src={dish.imageUrl}
+                          alt={dish.name}
+                          fallbackTitle={dish.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    </div>
 
-                  {/* Card Details */}
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8C6A2B]">
-                      <span>{categoryName}</span>
-                      {dish.isVegetarian && (
-                        <span className="inline-flex items-center gap-1 text-[#123D32]">
-                          <Leaf className="h-3 w-3" aria-hidden="true" />
-                          <span>Veg</span>
+                    {/* Card Details */}
+                    <div className="flex flex-1 flex-col min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C6A2B]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>{categoryName}</span>
+                          {offerBadge && (
+                            <span className="rounded bg-[#123D32] px-2 py-0.5 text-[10px] tracking-[0.1em] text-[#E8D2A3]">
+                              {offerBadge}
+                            </span>
+                          )}
+                        </div>
+                        {dish.isVegetarian && (
+                          <span className="inline-flex items-center gap-1 text-[#123D32]">
+                            <Leaf className="h-3 w-3" aria-hidden="true" />
+                            <span>Veg</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-1.5 flex items-start justify-between gap-2">
+                        <h3 className="font-serif text-lg sm:text-xl font-semibold leading-snug text-[#123D32]">
+                          {dish.name}
+                        </h3>
+                        <span className="shrink-0 text-sm font-bold text-[#123D32] tabular-nums whitespace-nowrap pt-0.5">
+                          {dish.priceLabel}
                         </span>
+                      </div>
+
+                      <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#242424]/78">
+                        {dish.description}
+                      </p>
+
+                      {!dish.available && (
+                        <p className="mt-2 text-xs font-semibold text-[#8C6A2B]">
+                          Currently Unavailable
+                        </p>
                       )}
                     </div>
+                  </div>
 
-                    <div className="mt-2 flex items-start justify-between gap-3">
-                      <h3 className="font-serif text-xl font-semibold leading-snug text-[#123D32]">
-                        {dish.name}
-                      </h3>
-                      <span className="shrink-0 text-sm font-bold text-[#123D32] tabular-nums whitespace-nowrap pt-0.5">
-                        {dish.priceLabel}
-                      </span>
-                    </div>
+                  <div className="pt-3.5 border-t border-[#E6DEC8] flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={!dish.available}
+                      data-testid={`add-to-cart-${dish.id}`}
+                      onClick={() => onAddToCart(toOrderInput(dish))}
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded border border-[#123D32] bg-[#F8F5ED] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#123D32] whitespace-nowrap transition-colors hover:bg-[#123D32] hover:text-white disabled:opacity-45"
+                    >
+                      {qty > 0 ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#8C6A2B]" aria-hidden="true" />
+                          <span>Added ({qty})</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Add to Cart</span>
+                        </>
+                      )}
+                    </button>
 
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#242424]/78 flex-1">
-                      {dish.description}
-                    </p>
-
-                    <div className="mt-5 pt-4 border-t border-[#E6DEC8] flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={!dish.available}
-                        data-testid={`add-to-cart-${dish.id}`}
-                        onClick={() => onAddToCart(toOrderInput(dish))}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded border border-[#123D32] bg-[#F8F5ED] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#123D32] whitespace-nowrap transition-colors hover:bg-[#123D32] hover:text-white disabled:opacity-45"
-                      >
-                        {qty > 0 ? (
-                          <>
-                            <Check className="h-4 w-4 text-[#8C6A2B]" aria-hidden="true" />
-                            <span>Added ({qty})</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-4 w-4" aria-hidden="true" />
-                            <span>Add to Cart</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={!dish.available}
-                        data-testid={`order-now-${dish.id}`}
-                        onClick={() => onOrderNow(toOrderInput(dish))}
-                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded bg-[#123D32] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#0C2B23] disabled:opacity-45"
-                      >
-                        <ShoppingBag className="h-3.5 w-3.5 text-[#C6A15B]" aria-hidden="true" />
-                        <span>Order Now</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={!dish.available}
+                      data-testid={`order-now-${dish.id}`}
+                      onClick={() => onOrderNow(toOrderInput(dish))}
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded bg-[#123D32] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#0C2B23] disabled:opacity-45"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#C6A15B]" aria-hidden="true" />
+                      <span>Order Now</span>
+                    </button>
                   </div>
                 </article>
               );
@@ -385,6 +411,77 @@ export function MenuSection({
           </div>
         )}
       </div>
+
+      {/* Official Printed Menu Card Lightbox Modal */}
+      {printedMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Official Printed Menu Cards"
+          data-testid="printed-menu-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C2B23]/80 p-4 sm:p-6 backdrop-blur-xs"
+          onClick={() => setPrintedMenuOpen(false)}
+        >
+          <div
+            className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded border border-[#C6A15B]/50 bg-[#F8F5ED] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6DEC8] bg-[#123D32] px-5 py-4 text-white">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8D2A3]">
+                  Official Restaurant Rate Cards
+                </p>
+                <h3 className="mt-0.5 font-serif text-lg sm:text-xl font-semibold text-white">
+                  {PRINTED_MENU_PAGES[activePrintedPageIndex].title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPrintedMenuOpen(false)}
+                aria-label="Close printed menu viewer"
+                data-testid="close-printed-menu-btn"
+                className="inline-flex h-10 w-10 items-center justify-center rounded border border-white/25 text-white transition-colors hover:bg-white/10"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] bg-white px-5 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {PRINTED_MENU_PAGES.map((page, idx) => {
+                  const isActive = idx === activePrintedPageIndex;
+                  return (
+                    <button
+                      key={page.id}
+                      type="button"
+                      onClick={() => setActivePrintedPageIndex(idx)}
+                      className={`min-h-[38px] rounded px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-[#123D32] text-white'
+                          : 'border border-[#E6DEC8] bg-[#F8F5ED] text-[#123D32] hover:border-[#C6A15B]'
+                      }`}
+                    >
+                      {idx === 0 ? 'Page 04 · Chinese & Rice' : 'Page 07 · Breads, Desserts & Lassi'}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs font-medium text-[#8C6A2B]">
+                {PRINTED_MENU_PAGES[activePrintedPageIndex].subtitle}
+              </p>
+            </div>
+
+            <div className="flex-1 overflow-y-auto bg-[#EFE9DA] p-4 sm:p-6 flex items-center justify-center">
+              <ResilientImage
+                src={PRINTED_MENU_PAGES[activePrintedPageIndex].imageUrl}
+                alt={PRINTED_MENU_PAGES[activePrintedPageIndex].title}
+                fallbackTitle={PRINTED_MENU_PAGES[activePrintedPageIndex].title}
+                className="max-h-[68vh] w-auto rounded border border-[#E6DEC8] bg-white object-contain shadow-md"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

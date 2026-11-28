@@ -65,7 +65,7 @@ export function Footer({ onOpenAdmin }: FooterProps) {
               An independent neighborhood dining destination celebrated for freshly prepared Indian &amp; Chinese cuisine, inviting garden arrival, and warm family hospitality.
             </p>
 
-            {/* Social Media Links */}
+            {/* Connected Social & Direct Contact Links */}
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <a
                 href={settings.whatsappUrl}
@@ -77,7 +77,15 @@ export function Footer({ onOpenAdmin }: FooterProps) {
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
               </a>
 
-              {instagram ? (
+              <a
+                href={`tel:+${settings.phoneDigits}`}
+                aria-label={`Call ${settings.restaurantName}`}
+                className="inline-flex h-10 w-10 items-center justify-center rounded border border-[#C6A15B]/45 bg-[#0C2B23] text-[#E8D2A3] transition-colors hover:bg-[#C6A15B] hover:text-[#123D32]"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              {instagram && (
                 <a
                   href={instagram}
                   target="_blank"
@@ -87,17 +95,9 @@ export function Footer({ onOpenAdmin }: FooterProps) {
                 >
                   <Instagram className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ) : (
-                <span
-                  aria-label="Instagram link configurable in Admin"
-                  title="Connect Instagram URL in Admin Settings"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded border border-white/15 bg-white/5 text-[#F8F5ED]/45"
-                >
-                  <Instagram className="h-4 w-4" aria-hidden="true" />
-                </span>
               )}
 
-              {facebook ? (
+              {facebook && (
                 <a
                   href={facebook}
                   target="_blank"
@@ -107,17 +107,9 @@ export function Footer({ onOpenAdmin }: FooterProps) {
                 >
                   <Facebook className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ) : (
-                <span
-                  aria-label="Facebook link configurable in Admin"
-                  title="Connect Facebook URL in Admin Settings"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded border border-white/15 bg-white/5 text-[#F8F5ED]/45"
-                >
-                  <Facebook className="h-4 w-4" aria-hidden="true" />
-                </span>
               )}
 
-              {youtube ? (
+              {youtube && (
                 <a
                   href={youtube}
                   target="_blank"
@@ -127,14 +119,6 @@ export function Footer({ onOpenAdmin }: FooterProps) {
                 >
                   <Youtube className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ) : (
-                <span
-                  aria-label="YouTube link configurable in Admin"
-                  title="Connect YouTube URL in Admin Settings"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded border border-white/15 bg-white/5 text-[#F8F5ED]/45"
-                >
-                  <Youtube className="h-4 w-4" aria-hidden="true" />
-                </span>
               )}
             </div>
           </div>

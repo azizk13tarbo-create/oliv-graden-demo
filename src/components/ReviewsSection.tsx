@@ -33,27 +33,27 @@ interface GoogleReviewsResponse {
   reviews: GoogleReviewItem[];
 }
 
-const REVIEW_PREVIEW_SLOTS = [
+const REVIEW_INVITATION_CARDS = [
   {
-    id: 'slot-1',
-    slotLabel: 'Verified Review Slot 01',
-    occasion: 'Family Dinner Experience',
+    id: 'invite-1',
+    label: 'Google Maps Verified',
+    occasion: 'Family Dining Experience',
     prompt:
-      'Verified guest testimonials from Google Reviews will appear here once connected in the Admin Dashboard — we never publish fabricated reviews.',
+      'Read verified guest reviews and photos directly on our official Google Maps listing, or share your own honest experience after dining with us.',
   },
   {
-    id: 'slot-2',
-    slotLabel: 'Verified Review Slot 02',
+    id: 'invite-2',
+    label: 'Honest Feedback Policy',
     occasion: 'Signature Dishes & Service',
     prompt:
-      'Have you dined at Olive Garden Restaurant? Share your honest experience on Google or leave a guest note using our website feedback form below.',
+      'Every review displayed here comes directly from verified Google Reviews or our live guestbook below — we never display fabricated testimonials.',
   },
   {
-    id: 'slot-3',
-    slotLabel: 'Verified Review Slot 03',
-    occasion: 'Celebrations & Ambience',
+    id: 'invite-3',
+    label: 'Share Your Visit',
+    occasion: 'Celebrations & Gatherings',
     prompt:
-      'Connect your Google Place ID in Admin Settings to automatically display verified Google star ratings and real guest reviews here.',
+      'Enjoyed our biryanis, tandoor kababs, Indo-Chinese specialties, or family booths? Leave a note in our guestbook or review us on Google.',
   },
 ];
 
@@ -246,9 +246,7 @@ export function ReviewsSection() {
                 </div>
               ) : (
                 <p className="mt-1.5 text-sm text-[#242424]/75">
-                  {configuredReviewUrl
-                    ? 'Our Google Review page is connected. Click "Write a Google Review" to share or read reviews on Google.'
-                    : 'Verified Google ratings and live customer testimonials appear automatically once your Google Place ID is added in Admin Settings.'}
+                  Explore genuine guest ratings on Google Maps or click &ldquo;Write a Google Review&rdquo; to share your visit to {settings.restaurantName}.
                 </p>
               )}
             </div>
@@ -286,10 +284,10 @@ export function ReviewsSection() {
             </div>
           ) : (
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {REVIEW_PREVIEW_SLOTS.map((slot) => (
+              {REVIEW_INVITATION_CARDS.map((card) => (
                 <article
-                  key={slot.id}
-                  className="flex flex-col justify-between rounded border border-dashed border-[#C6A15B]/60 bg-white p-6"
+                  key={card.id}
+                  className="flex flex-col justify-between rounded border border-[#E6DEC8] bg-white p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -299,16 +297,16 @@ export function ReviewsSection() {
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="mt-4 text-sm leading-relaxed text-[#242424]/75">
-                      {slot.prompt}
+                    <p className="mt-4 text-sm leading-relaxed text-[#242424]/80">
+                      {card.prompt}
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-[#EFE9DA] flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#123D32]">
-                      {slot.slotLabel}
+                      {card.label}
                     </span>
                     <span className="text-[#8C6A2B] font-medium">
-                      {slot.occasion}
+                      {card.occasion}
                     </span>
                   </div>
                 </article>
