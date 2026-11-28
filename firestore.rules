@@ -1,0 +1,357 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Primitive Helpers
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'azizk13tarbo@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Strict Keys, Types, Boundaries & Total Array Guards)
+    // =========================================================================
+
+    function isValidOpeningHourEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['day', 'isOpen', 'openTime', 'closeTime', 'note'])
+        && entry.keys().hasOnly(['day', 'isOpen', 'openTime', 'closeTime', 'note'])
+        && isStringRange(entry.day, 3, 20)
+        && entry.isOpen is bool
+        && isStringRange(entry.openTime, 0, 10)
+        && isStringRange(entry.closeTime, 0, 10)
+        && isOptionalString(entry.note, 80);
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'restaurantName', 'phoneDisplay', 'phoneDigits', 'addressLabel', 'mapDestination',
+          'googleReviewUrl', 'googlePlaceId', 'instagramUrl', 'facebookUrl', 'youtubeUrl',
+          'whatsappUrl', 'announcementActive', 'announcementType', 'announcementText',
+          'announcementLinkText', 'announcementLinkHref', 'hoursConfigured', 'openingHours', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'restaurantName', 'phoneDisplay', 'phoneDigits', 'addressLabel', 'mapDestination',
+          'googleReviewUrl', 'googlePlaceId', 'instagramUrl', 'facebookUrl', 'youtubeUrl',
+          'whatsappUrl', 'announcementActive', 'announcementType', 'announcementText',
+          'announcementLinkText', 'announcementLinkHref', 'hoursConfigured', 'openingHours', 'updatedAt'
+        ])
+        && isStringRange(data.restaurantName, 1, 100)
+        && isStringRange(data.phoneDisplay, 6, 30)
+        && isStringRange(data.phoneDigits, 6, 20)
+        && data.phoneDigits.matches('^[0-9]+$')
+        && isStringRange(data.addressLabel, 1, 260)
+        && isStringRange(data.mapDestination, 1, 200)
+        && isOptionalString(data.googleReviewUrl, 500)
+        && isOptionalString(data.googlePlaceId, 150)
+        && data.googlePlaceId.matches('^[a-zA-Z0-9_\\-]*$')
+        && isOptionalString(data.instagramUrl, 300)
+        && isOptionalString(data.facebookUrl, 300)
+        && isOptionalString(data.youtubeUrl, 300)
+        && isOptionalString(data.whatsappUrl, 300)
+        && data.announcementActive is bool
+        && data.announcementType in ['event', 'holiday', 'offer', 'closure', 'notice']
+        && isOptionalString(data.announcementText, 220)
+        && isOptionalString(data.announcementLinkText, 40)
+        && isOptionalString(data.announcementLinkHref, 120)
+        && data.hoursConfigured is bool
+        && data.openingHours is list
+        && data.openingHours.size() == 7
+        && isValidOpeningHourEntry(data.openingHours[0])
+        && isValidOpeningHourEntry(data.openingHours[1])
+        && isValidOpeningHourEntry(data.openingHours[2])
+        && isValidOpeningHourEntry(data.openingHours[3])
+        && isValidOpeningHourEntry(data.openingHours[4])
+        && isValidOpeningHourEntry(data.openingHours[5])
+        && isValidOpeningHourEntry(data.openingHours[6])
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMenuCategory(data) {
+      return data.keys().hasAll(['label', 'intro', 'imageUrl', 'secondaryImageUrl', 'imageAlt', 'sortOrder'])
+        && data.keys().hasOnly(['label', 'intro', 'imageUrl', 'secondaryImageUrl', 'imageAlt', 'sortOrder'])
+        && isStringRange(data.label, 1, 60)
+        && isOptionalString(data.intro, 300)
+        && isOptionalString(data.imageUrl, 500)
+        && isOptionalString(data.secondaryImageUrl, 500)
+        && isOptionalString(data.imageAlt, 200)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll([
+          'categoryId', 'name', 'description', 'priceLabel', 'numericPrice',
+          'portionNote', 'imageUrl', 'available', 'isVegetarian', 'isFeatured', 'isDemo', 'sortOrder'
+        ])
+        && data.keys().hasOnly([
+          'categoryId', 'name', 'description', 'priceLabel', 'numericPrice',
+          'portionNote', 'imageUrl', 'available', 'isVegetarian', 'isFeatured', 'isDemo', 'sortOrder'
+        ])
+        && isStringRange(data.categoryId, 1, 64)
+        && data.categoryId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isStringRange(data.name, 1, 100)
+        && isOptionalString(data.description, 350)
+        && isStringRange(data.priceLabel, 1, 40)
+        && data.numericPrice is number && data.numericPrice >= 0 && data.numericPrice <= 100000
+        && isOptionalString(data.portionNote, 80)
+        && isOptionalString(data.imageUrl, 500)
+        && data.available is bool
+        && data.isVegetarian is bool
+        && data.isFeatured is bool
+        && data.isDemo is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll(['title', 'category', 'categoryLabel', 'src', 'alt', 'caption', 'sortOrder'])
+        && data.keys().hasOnly(['title', 'category', 'categoryLabel', 'src', 'alt', 'caption', 'sortOrder'])
+        && isStringRange(data.title, 1, 120)
+        && data.category in ['exterior', 'dining', 'ambience', 'food']
+        && isStringRange(data.categoryLabel, 1, 60)
+        && isStringRange(data.src, 1, 500)
+        && isStringRange(data.alt, 1, 220)
+        && isOptionalString(data.caption, 300)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidOffer(data) {
+      return data.keys().hasAll([
+          'title', 'subtitle', 'description', 'offerType', 'badgeText',
+          'validUntil', 'active', 'isDemo', 'sortOrder'
+        ])
+        && data.keys().hasOnly([
+          'title', 'subtitle', 'description', 'offerType', 'badgeText',
+          'validUntil', 'active', 'isDemo', 'sortOrder'
+        ])
+        && isStringRange(data.title, 1, 120)
+        && isOptionalString(data.subtitle, 160)
+        && isStringRange(data.description, 1, 400)
+        && data.offerType in ['discount', 'seasonal', 'promo', 'limited']
+        && isOptionalString(data.badgeText, 40)
+        && isOptionalString(data.validUntil, 60)
+        && data.active is bool
+        && data.isDemo is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll([
+          'customerName', 'phoneNumber', 'guests', 'preferredDate',
+          'preferredTime', 'specialRequests', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'customerName', 'phoneNumber', 'guests', 'preferredDate',
+          'preferredTime', 'specialRequests', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && isStringRange(data.customerName, 2, 100)
+        && isStringRange(data.phoneNumber, 7, 24)
+        && data.guests is number && data.guests >= 1 && data.guests <= 50
+        && isStringRange(data.preferredDate, 10, 10)
+        && data.preferredDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isStringRange(data.preferredTime, 3, 30)
+        && isOptionalString(data.specialRequests, 300)
+        && data.status in ['pending', 'confirmed', 'cancelled']
+        && (!('adminNote' in data) || isOptionalString(data.adminNote, 300))
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['authorName', 'rating', 'comment', 'visitType', 'approved', 'createdAt'])
+        && data.keys().hasOnly(['authorName', 'rating', 'comment', 'visitType', 'approved', 'createdAt'])
+        && isStringRange(data.authorName, 2, 80)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isStringRange(data.comment, 5, 500)
+        && isOptionalString(data.visitType, 60)
+        && data.approved is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'phone', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'phone', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && isStringRange(data.name, 2, 100)
+        && isStringRange(data.phone, 7, 24)
+        && isOptionalString(data.email, 120)
+        && isStringRange(data.subject, 2, 120)
+        && isStringRange(data.message, 5, 800)
+        && data.status in ['new', 'read', 'resolved']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedAt'])
+        && isStringRange(data.email, 3, 150)
+        && data.role == 'admin'
+        && data.addedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks (Exhaustive Coverage of firebase-blueprint.json)
+    // =========================================================================
+
+    match /settings/{settingId} {
+      allow get: if settingId == 'public';
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(settingId) && settingId == 'public' && isValidSettings(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(settingId) && settingId == 'public' && isValidSettings(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'restaurantName', 'phoneDisplay', 'phoneDigits', 'addressLabel', 'mapDestination',
+          'googleReviewUrl', 'googlePlaceId', 'instagramUrl', 'facebookUrl', 'youtubeUrl',
+          'whatsappUrl', 'announcementActive', 'announcementType', 'announcementText',
+          'announcementLinkText', 'announcementLinkHref', 'hoursConfigured', 'openingHours', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /menuCategories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(categoryId) && isValidMenuCategory(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(categoryId) && isValidMenuCategory(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'intro', 'imageUrl', 'secondaryImageUrl', 'imageAlt', 'sortOrder']);
+      allow delete: if isSignedIn() && isValidId(categoryId) && isAdmin();
+    }
+
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(itemId) && isValidMenuItem(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(itemId) && isValidMenuItem(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryId', 'name', 'description', 'priceLabel', 'numericPrice',
+          'portionNote', 'imageUrl', 'available', 'isVegetarian', 'isFeatured', 'isDemo', 'sortOrder'
+        ]);
+      allow delete: if isSignedIn() && isValidId(itemId) && isAdmin();
+    }
+
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(photoId) && isValidGalleryPhoto(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(photoId) && isValidGalleryPhoto(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'categoryLabel', 'src', 'alt', 'caption', 'sortOrder']);
+      allow delete: if isSignedIn() && isValidId(photoId) && isAdmin();
+    }
+
+    match /offers/{offerId} {
+      allow get: if isValidId(offerId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(offerId) && isValidOffer(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(offerId) && isValidOffer(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'description', 'offerType', 'badgeText',
+          'validUntil', 'active', 'isDemo', 'sortOrder'
+        ]);
+      allow delete: if isSignedIn() && isValidId(offerId) && isAdmin();
+    }
+
+    // PII ISOLATED: Reservations (Customer Name & Phone)
+    match /reservations/{reservationId} {
+      allow get: if isSignedIn() && isValidId(reservationId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(reservationId)
+        && isValidReservation(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && !('adminNote' in incoming())
+        && !('updatedAt' in incoming());
+      allow update: if isSignedIn()
+        && isValidId(reservationId)
+        && isValidReservation(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().customerName == existing().customerName
+        && incoming().phoneNumber == existing().phoneNumber
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(reservationId) && isAdmin();
+    }
+
+    // Website Feedback (Clearly distinguished from verified Google Reviews)
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && (existing().approved == true || isAdmin());
+      allow list: if resource.data.approved == true || isBootstrappedAdmin();
+      allow create: if isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && incoming().approved == true
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['approved']);
+      allow delete: if isSignedIn() && isValidId(feedbackId) && isAdmin();
+    }
+
+    // PII ISOLATED: Customer Support Contact Messages
+    match /contactMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isSignedIn() && isValidId(messageId) && isAdmin();
+    }
+
+    // Authorized Admin Directory
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isSignedIn() && isValidId(uid) && isValidAdminDoc(incoming()) && incoming().addedAt == request.time && isBootstrappedAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(uid) && isBootstrappedAdmin();
+    }
+  }
+}

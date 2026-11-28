@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "RestaurantSettings": {
+      "title": "Restaurant Settings",
+      "description": "Public restaurant configuration, contact info, Google Review settings, social links, opening hours, and announcement banner.",
+      "type": "object",
+      "properties": {
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phoneDisplay": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "phoneDigits": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "addressLabel": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "mapDestination": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "googleReviewUrl": { "type": "string", "maxLength": 500 },
+        "googlePlaceId": { "type": "string", "maxLength": 150, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "announcementActive": { "type": "boolean" },
+        "announcementType": { "type": "string", "enum": ["event", "holiday", "offer", "closure", "notice"] },
+        "announcementText": { "type": "string", "maxLength": 220 },
+        "announcementLinkText": { "type": "string", "maxLength": 40 },
+        "announcementLinkHref": { "type": "string", "maxLength": 120 },
+        "hoursConfigured": { "type": "boolean" },
+        "openingHours": { "type": "array", "description": "Exactly 7 weekly schedule entries from Monday to Sunday." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantName",
+        "phoneDisplay",
+        "phoneDigits",
+        "addressLabel",
+        "mapDestination",
+        "googleReviewUrl",
+        "googlePlaceId",
+        "instagramUrl",
+        "facebookUrl",
+        "youtubeUrl",
+        "whatsappUrl",
+        "announcementActive",
+        "announcementType",
+        "announcementText",
+        "announcementLinkText",
+        "announcementLinkHref",
+        "hoursConfigured",
+        "openingHours",
+        "updatedAt"
+      ]
+    },
+    "MenuCategoryDoc": {
+      "title": "Menu Category",
+      "description": "Digital menu category metadata and showcase imagery.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "intro": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "secondaryImageUrl": { "type": "string", "maxLength": 500 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["label", "intro", "imageUrl", "secondaryImageUrl", "imageAlt", "sortOrder"]
+    },
+    "MenuItemDoc": {
+      "title": "Menu Item",
+      "description": "Digital menu dish record with category, photo, price, availability, veg, and featured flags.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 350 },
+        "priceLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "numericPrice": { "type": "number" },
+        "portionNote": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "available": { "type": "boolean" },
+        "isVegetarian": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": [
+        "categoryId",
+        "name",
+        "description",
+        "priceLabel",
+        "numericPrice",
+        "portionNote",
+        "imageUrl",
+        "available",
+        "isVegetarian",
+        "isFeatured",
+        "isDemo",
+        "sortOrder"
+      ]
+    },
+    "GalleryPhotoDoc": {
+      "title": "Gallery Photo",
+      "description": "Restaurant and food photography gallery item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["exterior", "dining", "ambience", "food"] },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "src": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["title", "category", "categoryLabel", "src", "alt", "caption", "sortOrder"]
+    },
+    "SpecialOfferDoc": {
+      "title": "Special Offer",
+      "description": "Admin-managed promotional offer or seasonal announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "offerType": { "type": "string", "enum": ["discount", "seasonal", "promo", "limited"] },
+        "badgeText": { "type": "string", "maxLength": 40 },
+        "validUntil": { "type": "string", "maxLength": 60 },
+        "active": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["title", "subtitle", "description", "offerType", "badgeText", "validUntil", "active", "isDemo", "sortOrder"]
+    },
+    "ReservationDoc": {
+      "title": "Table Reservation Request",
+      "description": "Customer table reservation request containing PII; public create only with pending status, admin-only read/update/delete.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phoneNumber": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "guests": { "type": "number" },
+        "preferredDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "preferredTime": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "specialRequests": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "phoneNumber", "guests", "preferredDate", "preferredTime", "specialRequests", "status", "createdAt"]
+    },
+    "WebsiteFeedbackDoc": {
+      "title": "Website Guest Feedback",
+      "description": "Direct website customer feedback clearly distinguished from verified Google Reviews.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "visitType": { "type": "string", "maxLength": 60 },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "rating", "comment", "visitType", "approved", "createdAt"]
+    },
+    "ContactMessageDoc": {
+      "title": "Contact Inquiry",
+      "description": "Customer support/contact inquiry containing PII; public create only, admin-only read/update/delete.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["new", "read", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "email", "subject", "message", "status", "createdAt"]
+    },
+    "AdminDoc": {
+      "title": "Authorized Admin Record",
+      "description": "Authorized admin UID directory.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Single public restaurant configuration document (/settings/public)."
+    },
+    "/menuCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategoryDoc" },
+      "description": "Editable restaurant menu categories."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItemDoc" },
+      "description": "Editable digital menu items with availability, vegetarian, and featured indicators."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhotoDoc" },
+      "description": "Editable restaurant and food photo gallery items."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/SpecialOfferDoc" },
+      "description": "Admin-managed special offers and seasonal promotions."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/ReservationDoc" },
+      "description": "Customer table reservation requests (PII isolated to admin reads)."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/WebsiteFeedbackDoc" },
+      "description": "Website-submitted customer feedback distinct from verified Google Reviews."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessageDoc" },
+      "description": "Customer support contact form submissions (PII isolated to admin reads)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Additional authorized restaurant admin accounts."
+    }
+  }
+}

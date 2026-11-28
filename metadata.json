@@ -1,0 +1,6 @@
+{
+  "name": "Olive Garden Restaurant",
+  "description": "Where Great Food Meets Beautiful Moments — welcoming dining, freshly prepared Indian and Chinese cuisine, and warm hospitality at Olive Garden Restaurant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
